@@ -43,6 +43,7 @@ class RoomData(BaseModel):
 # State type persisted by the ActiveRoomManager, allowing for an unset room.
 class ActiveRoomData(BaseModel):
     active_room: Optional[RoomData] = None
+    admin_alert_users: set[int] = set()
 
 
 # Wraps a room as represented by ArchipelaDOS, with the associated socket connection,
@@ -234,6 +235,7 @@ class ActiveRoomManager(Persisted[ActiveRoomData]):
             return
         _log.info("Reconnecting to active room at '%s'", self._state.active_room.location)
         self._room = RoomWrapper(self._config, self._client, self._state.active_room)
+        self._room.state.set_admin_alert_users(self._state.admin_alert_users)
         try:
             await self._room.initialize()
         except Exception:
@@ -263,6 +265,7 @@ class ActiveRoomManager(Persisted[ActiveRoomData]):
             location=location, slot=slot, password=password, connect_id=connect_id, data_path=data_path
         )
         new_room = RoomWrapper(self._config, self._client, new_room_data)
+        new_room.state.set_admin_alert_users(self._state.admin_alert_users)
 
         _log.info("Connecting to new room at '%s'", location)
         try:
@@ -298,6 +301,15 @@ class ActiveRoomManager(Persisted[ActiveRoomData]):
         self._broadcast_guild = None
         if self._room is not None:
             self._room.broadcaster.stop()
+
+    @Persisted.persist
+    def toggle_user_admin_alerts(self, user_id: int) -> bool:
+        # This information is stored at the room manager level so that it persists for all rooms.
+        subscribed = user_id in self._state.admin_alert_users
+        (self._state.admin_alert_users.remove if subscribed else self._state.admin_alert_users.add)(user_id)
+        if self._room is not None:
+            self._room.state.set_admin_alert_users(self._state.admin_alert_users)
+        return not subscribed
 
     @Persisted.persist
     def _update_room(self, room: Optional[RoomWrapper], room_data: Optional[RoomData]) -> None:

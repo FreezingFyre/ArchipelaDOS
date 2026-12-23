@@ -39,10 +39,10 @@ class BroadcastItem(NamedTuple):
 class BroadcastConfig:
     def __init__(self, categories: set[BroadcastCategory]) -> None:
 
-        everything = BroadcastCategory.EVERYTHING in categories
+        everything = bool(categories.intersection({BroadcastCategory.EVERYTHING, BroadcastCategory.EVERYTHING_QUIET}))
 
         self.item_filter = ItemCategoryFilter.ALL if everything else ItemCategoryFilter.NONE
-        self.send_subscribed_items = everything
+        self.send_subscribed_items = BroadcastCategory.EVERYTHING in categories
         self.send_traps = everything
         self.send_death_links = everything
         self.send_join_leave = everything
@@ -163,7 +163,7 @@ class MessageBroadcaster:
         content = f":loudspeaker: *{message}*"
 
         _log.info("Sending admin alert message: '%s'", message)
-        self._broadcast_queue.put_nowait(BroadcastItem(channel_ids, content))
+        self._broadcast_queue.put_nowait(BroadcastItem(channel_ids, content, self._state.get_admin_alert_users()))
 
     def _load_death_link_messages(self, path: Optional[str]) -> dict[DeathLinkSource, list[str]]:
         on_error_messages = {source: DEFAULT_DEATH_LINK_MESSAGES for source in DeathLinkSource}

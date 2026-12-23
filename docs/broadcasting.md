@@ -36,6 +36,7 @@ The following categories can be used to control what is broadcast to each channe
 | `room_completed`    | Notification when all players have reached their goal or been manually released |
 | `admin_alerts`      | Alerts related to bot status, like when it disconnects unexpectedly |
 | `everything`        | All messages |
+| `everything_quiet`  | All messages without @mentioning users for subscribed items |
 
 Only one of `progression_items`, `useful_items`, or `all_items` may be specified per channel. These are hierarchical filters; `useful_items` includes progression items, and `all_items` includes both.
 

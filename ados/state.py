@@ -93,6 +93,7 @@ class RoomState(Persisted[RoomStateData]):
         self._slots: dict[int, SlotInfo] = {}
         self._slot_ids_by_name: dict[str, int] = {}
         self._valid_slots: list[SlotInfo] = []
+        self._admin_alert_users: set[int] = set()
 
         self._game_items: dict[str, dict[int, ItemInfo]] = {}
         self._game_item_ids_by_name: dict[str, dict[str, int]] = {}
@@ -131,6 +132,15 @@ class RoomState(Persisted[RoomStateData]):
             self._state.slot_playtime[slot_id] += now_timestamp - join_timestamp
         self._slot_join_timestamp.clear()
         self._slot_leave_timestamp = defaultdict(lambda: now_timestamp)
+
+    # The list of users subscribed for admin alerts is controlled at the room manager level, since
+    # this must persist between different rooms. Info is duplicated here for use in the message
+    # broadcaster.
+    def get_admin_alert_users(self) -> set[int]:
+        return self._admin_alert_users
+
+    def set_admin_alert_users(self, admin_alert_users: set[int]) -> None:
+        self._admin_alert_users = admin_alert_users.copy()
 
     # The list of slots can change on either a ConnectedMessage or a RoomUpdateMessage. This
     # will only affect aliases, so all IDs remain valid.

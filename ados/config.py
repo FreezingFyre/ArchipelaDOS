@@ -55,6 +55,7 @@ class BroadcastCategory(str, Enum):
     ROOM_COMPLETED = "room_completed"
     ADMIN_ALERTS = "admin_alerts"
     EVERYTHING = "everything"
+    EVERYTHING_QUIET = "everything_quiet"
 
 
 class ExtraCommand(str, Enum):
@@ -121,10 +122,11 @@ class ADOSConfig(BaseModel):
             BroadcastCategory.USEFUL_ITEMS,
             BroadcastCategory.ALL_ITEMS,
         }
+        everything_categories = {BroadcastCategory.EVERYTHING, BroadcastCategory.EVERYTHING_QUIET}
         for categories in self.discord_broadcast_channels.values():
             if len(categories) == 0:
                 raise ValueError("broadcast channel config cannot be empty; use 'everything' for all messages")
-            if BroadcastCategory.EVERYTHING in categories and len(categories) > 1:
+            if categories.intersection(everything_categories) and len(categories) > 1:
                 raise ValueError("broadcast channel config with 'everything' cannot contain other types")
             if len(item_categories.intersection(categories)) > 1:
                 raise ValueError(
@@ -132,7 +134,7 @@ class ADOSConfig(BaseModel):
                 )
 
         for categories in self.discord_broadcast_channels.values():
-            if categories.intersection({BroadcastCategory.ADMIN_ALERTS, BroadcastCategory.EVERYTHING}):
+            if categories.intersection(everything_categories.union({BroadcastCategory.ADMIN_ALERTS})):
                 break
         else:
             raise ValueError("at least one broadcast channel must be configured to receive 'admin_alerts'")
