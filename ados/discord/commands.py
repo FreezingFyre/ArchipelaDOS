@@ -164,6 +164,12 @@ class Commands(commands.Cog):  # pyright: ignore - pylance hates this pattern
     async def threadme(self, ctx: BotContext) -> None:
         await send_message(ctx, random.choice(Commands.GREETINGS), reply=True)
 
+    @commands.command(name="alertme", help="Toggle whether the bot @mentions you for admin alerts", ignore_extra=False)
+    async def alertme(self, ctx: BotContext) -> None:
+        subscribed = self._room_manager.toggle_user_admin_alerts(ctx.author.id)
+        subscribed_text = "subscribed to" if subscribed else "unsubscribed from"
+        await send_success(ctx, f"You have successfully {subscribed_text} admin alerts")
+
     ################################################
     ########### ROOM MANAGEMENT COMMANDS ###########
     ################################################

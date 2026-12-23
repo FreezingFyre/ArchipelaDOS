@@ -22,6 +22,7 @@ For the below command specs, for those who are unfamiliar: `<angle_brackets>` de
 | `!hello`          | Greet the bot (it might greet you back) |
 | `!dmme`           | Trigger the bot to send you a direct message |
 | `!threadme`       | Trigger the bot to send you a message in a new thread |
+| `!alertme`        | Toggle whether the bot @mentions you for admin alerts (like unexpected disconnects) |
 
 ## Room management commands
 
