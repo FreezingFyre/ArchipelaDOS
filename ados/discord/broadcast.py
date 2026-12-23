@@ -160,7 +160,7 @@ class MessageBroadcaster:
 
     def admin_alert(self, message: str) -> None:
         channel_ids = self._filter_channels(lambda config: config.send_admin_alerts)
-        content = f":loudspeaker: *{message}*"
+        content = f":loudspeaker: *{message}*{{mentions}}"
 
         _log.info("Sending admin alert message: '%s'", message)
         self._broadcast_queue.put_nowait(BroadcastItem(channel_ids, content, self._state.get_admin_alert_users()))
